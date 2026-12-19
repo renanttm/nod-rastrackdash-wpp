@@ -7,7 +7,7 @@ Painel claro, com detalhes em roxo (#6c47ff) e login dividido meio a meio.
 
 | Arquivo | O que mudou |
 |---|---|
-| `apps/web/src/styles/custom-theme.css` | Tema claro (`@import "./themes/light.css"`), cores roxo/navy/cream, fonte Plus Jakarta Sans, botões e item ativo da sidebar em roxo, números em destaque, login meio a meio (navy à esquerda, cream à direita) |
+| `apps/web/src/styles/custom-theme.css` | Tema claro (`@import "./themes/light.css"`), cores roxo/navy/cream, fonte Plus Jakarta Sans, botões e item ativo da sidebar em roxo, números em destaque, login meio a meio (navy à esquerda, cream à direita), barras de investimento do gráfico em roxo claro, seletores dos Relatórios em fundo claro |
 | `apps/web/public/brand/logo.svg` | Símbolo da LeadTrip (navy com roxo, para fundo claro) |
 | `apps/web/public/brand/favicon.svg` | Ícone da aba: símbolo branco sobre quadrado roxo arredondado |
 | `apps/web/public/brand/fonts/` | Plus Jakarta Sans (fonte variável, licença OFL em `OFL.txt`) |
