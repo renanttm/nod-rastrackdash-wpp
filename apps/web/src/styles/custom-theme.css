@@ -1,14 +1,317 @@
+@import "./themes/light.css";
+
 /*
- * Arquivo de personalização do fork.
+ * Identidade visual da LeadTrip (fork do cliente do RastrackDash).
+ * Painel claro, com detalhes em roxo. Feito por PalmUP em 18/12/2026.
+ * Este arquivo e o unico CSS que o fork edita. Veja docs/PERSONALIZACAO.md.
  *
- * Este é o único arquivo de estilo que o seu fork deve editar. O repositório
- * oficial (RastrackDash) nunca vai alterá-lo depois desta versão, então o botão
- * "Sync fork" do GitHub não dá conflito aqui. Ele é carregado por último, depois
- * de todos os outros CSS, e por isso o que você escrever aqui vence.
- *
- * Exemplos (apague o comentário e use o que precisar):
- *   @import "./themes/light.css";          (tema claro pronto; @import vai no topo)
- *   :root { --accent-rgb: 37 99 235; }     (muda a cor de destaque)
- *
- * Guia completo: docs/CUSTOMIZATION.md, seção "Tema visual do fork".
+ * Paleta:
+ *   roxo #6c47ff | hover #5532e6 | suave #efeaff
+ *   navy #1c1442, #120c2e, #2a1f5c
+ *   cream #f8f7fc | sand #eeebf7 | linha #e3e8ec
+ *   texto #183345 | secundario #5f7383 | verde #1fa855 (so sucesso)
  */
+
+/* Plus Jakarta Sans (OFL), arquivo variavel. Licenca em brand/fonts/OFL.txt. */
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  src: url("/brand/fonts/PlusJakartaSans-Variable.ttf") format("truetype");
+  font-weight: 200 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --font-display: "Plus Jakarta Sans", "Segoe UI", sans-serif;
+  --font-body: "Plus Jakarta Sans", "Segoe UI", sans-serif;
+
+  --leadtrip-purple: #6c47ff;
+  --leadtrip-purple-strong: #5532e6;
+  --leadtrip-purple-soft: #efeaff;
+  --leadtrip-navy: #1c1442;
+  --leadtrip-navy-deep: #120c2e;
+  --leadtrip-navy-soft: #2a1f5c;
+
+  /* Destaque */
+  --accent-rgb: 108 71 255;
+  --accent-alt-rgb: 108 71 255;
+  --accent-strong-rgb: 85 50 230;
+  --accent-strong-alt-rgb: 85 50 230;
+  --teal-rgb: 108 71 255;
+  --teal-alt-rgb: 108 71 255;
+  --lime-rgb: 31 168 85;
+  --brand-primary: #6c47ff;
+  --brand-accent: #6c47ff;
+  --mint: #6c47ff;
+  --mint-strong: #5532e6;
+  --teal: #6c47ff;
+  --billing-accent: #6c47ff;
+  --on-accent: #ffffff;
+  --on-accent-2: #ffffff;
+  --on-accent-3: #ffffff;
+
+  /* Gradiente do logo desenhado em codigo (quando nao ha logo.svg) */
+  --logo-stop-1: #a893ff;
+  --logo-stop-2: #6c47ff;
+  --logo-stop-3: #5532e6;
+
+  /* Fundos: cream, sand e branco */
+  --graphite-950: #f8f7fc;
+  --graphite-900: #f8f7fc;
+  --graphite-850: #ffffff;
+  --graphite-800: #eeebf7;
+  --graphite-700: #e3e8ec;
+  --graphite-600: #cfc8e6;
+  --surface: rgb(255 255 255 / 0.98);
+  --surface-2: #ffffff;
+  --surface-3: #eeebf7;
+  --glass-panel: rgb(255 255 255 / 0.94);
+  --glass-dense: #ffffff;
+  --glass-border: #e3e8ec;
+  --glass-border-hover: #cfc8e6;
+  --glass-highlight: rgb(255 255 255 / 0);
+  --glass-radius: 20px;
+  --glass-radius-sm: 14px;
+  --border: #e3e8ec;
+  --border-strong: rgb(108 71 255 / 0.45);
+  --shadow: 0 18px 44px -28px rgb(28 20 66 / 0.22);
+
+  /* Texto */
+  --ink: #183345;
+  --ink-soft: #35505f;
+  --ink-muted: #5f7383;
+
+  /* Sombras e veus com tom do navy */
+  --veil-rgb: 28 20 66;
+  --shadow-rgb: 28 20 66;
+  --shadow-tint-rgb: 28 20 66;
+  --line-rgb: 28 20 66;
+  --ink-rgb: 24 51 69;
+  --muted-rgb: 95 115 131;
+  --muted-2-rgb: 95 115 131;
+  --muted-3-rgb: 120 138 152;
+  --muted-4-rgb: 95 115 131;
+
+  /* Fundos que eram quase pretos: branco e cream */
+  --surface-raised-rgb: 238 235 247;
+  --shade-10-24-21-rgb: 248 247 252;
+  --shade-11-31-27-rgb: 238 235 247;
+  --shade-13-25-22-rgb: 248 247 252;
+  --shade-19-41-35-rgb: 238 235 247;
+  --shade-20-39-33-rgb: 238 235 247;
+  --shade-20-48-40-rgb: 238 235 247;
+  --shade-4-18-14-rgb: 248 247 252;
+  --shade-6-22-19-rgb: 248 247 252;
+  --shade-7-19-16-rgb: 248 247 252;
+  --shade-7-27-23-rgb: 238 235 247;
+  --shade-8-19-16-rgb: 248 247 252;
+  --shade-9-21-18-rgb: 248 247 252;
+  --shade-9-24-20-rgb: 248 247 252;
+  --solid-070a09: #f8f7fc;
+  --solid-1c2a25: #1c1442;
+
+  /* Verde so para sucesso; azul e roxo nos demais textos coloridos */
+  --tone-5af5b6: #1fa855;
+  --tone-93d2c6: #5532e6;
+  --tone-bfffe3: #5532e6;
+  --info-rgb: 85 50 230;
+  --info-alt-rgb: 85 50 230;
+  --info-alt-2-rgb: 85 50 230;
+  --blue-rgb: 85 50 230;
+  --blue-alt-rgb: 85 50 230;
+  --blue: #5532e6;
+  --cyan: #5532e6;
+  --tone-42c7f4: #5532e6;
+  --tone-7295ff: #5532e6;
+  --tone-8ccef0: #5532e6;
+}
+
+body {
+  background: #f8f7fc;
+}
+
+/* Botoes primarios: roxo, texto branco */
+.button.primary,
+.login-form button[type="submit"] {
+  border-color: transparent;
+  background: #6c47ff;
+  color: #ffffff;
+  box-shadow: 0 10px 22px -12px rgb(108 71 255 / 0.75);
+}
+
+.button.primary:hover,
+.login-form button[type="submit"]:hover {
+  background: #5532e6;
+}
+
+/* Item ativo da sidebar: roxo */
+.sidebar-nav a.active {
+  border-color: transparent;
+  background: #6c47ff;
+  color: #ffffff;
+  box-shadow: 0 10px 22px -14px rgb(108 71 255 / 0.8);
+}
+
+.sidebar-nav a.active * {
+  color: #ffffff;
+}
+
+/* Numeros e KPIs em destaque no roxo */
+.metric-card strong,
+.metric-value,
+.kpi-value {
+  color: #6c47ff;
+}
+
+/* ===== Login meio a meio: navy a esquerda, cream a direita ===== */
+.login-page {
+  display: block;
+  padding: 0;
+  min-height: 100vh;
+  background:
+    linear-gradient(90deg, #1c1442 0%, #120c2e 50%, #f8f7fc 50%, #f8f7fc 100%);
+}
+
+.login-panel {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+  width: 100%;
+  min-height: 100vh;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.login-panel > div:first-child {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 72px clamp(32px, 6vw, 96px);
+  background: linear-gradient(160deg, #2a1f5c 0%, #1c1442 40%, #120c2e 100%);
+  color: #e9e5fb;
+}
+
+.login-panel > div:first-child .brand-mark {
+  width: 56px;
+  height: 56px;
+  padding: 8px;
+  border-radius: 16px;
+  background: #ffffff;
+}
+
+.login-panel h1 {
+  color: #ffffff;
+  letter-spacing: -0.02em;
+}
+
+.login-panel > div:first-child p {
+  color: rgb(233 229 251 / 0.78);
+}
+
+.login-panel .eyebrow {
+  color: #a893ff;
+}
+
+.login-panel > div:first-child .quality-card {
+  border-color: rgb(255 255 255 / 0.14);
+  background: rgb(255 255 255 / 0.05);
+  box-shadow: none;
+}
+
+.login-panel > div:first-child .quality-card strong {
+  color: #ffffff;
+}
+
+.login-panel > div:first-child .micro-label,
+.login-panel > div:first-child .quality-card span {
+  color: #b9aef0;
+}
+
+.login-panel .login-form {
+  align-self: center;
+  justify-self: center;
+  width: min(420px, calc(100% - 64px));
+  padding: 32px;
+  border: 1px solid #e3e8ec;
+  border-radius: 20px;
+  background: #ffffff;
+  box-shadow: 0 30px 60px -36px rgb(28 20 66 / 0.35);
+}
+
+.login-form input:focus {
+  border-color: #6c47ff;
+  box-shadow: 0 0 0 4px rgb(108 71 255 / 0.15);
+}
+
+@media (max-width: 900px) {
+  .login-page {
+    background: #f8f7fc;
+  }
+
+  .login-panel {
+    grid-template-columns: 1fr;
+    min-height: 0;
+  }
+
+  .login-panel > div:first-child {
+    padding: 40px 24px;
+  }
+
+  .login-panel .login-form {
+    margin: 32px 0;
+  }
+}
+
+/* Moldura do conteudo: branco-cream limpo, sem veu cinza */
+.content {
+  background: #fcfbff;
+  background-image: none;
+}
+
+.data-refresh-bar,
+.support-context-bar {
+  background: transparent;
+}
+
+/* Rodape do login: fixo na base da metade clara */
+.login-page {
+  position: relative;
+}
+
+.login-page .standalone-footer {
+  position: absolute;
+  bottom: 24px;
+  left: 50%;
+  width: 50%;
+  margin: 0;
+  text-align: center;
+}
+
+@media (max-width: 900px) {
+  .login-page .standalone-footer {
+    position: static;
+    width: 100%;
+    padding-bottom: 24px;
+  }
+}
+
+.login-panel > div:first-child p.eyebrow {
+  margin-top: 28px;
+  color: #a893ff;
+}
+
+.login-page .standalone-footer {
+  border-top: 0;
+  background: transparent;
+}
+
+/* Logos de integracao com arte clara: azulejo navy para aparecerem */
+.integration-logo.on-dark {
+  border-color: #1c1442;
+  background: #1c1442;
+}
