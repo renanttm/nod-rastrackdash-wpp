@@ -315,3 +315,22 @@ body {
   border-color: #1c1442;
   background: #1c1442;
 }
+
+/* Grafico da visao geral: barras de investimento em roxo claro */
+.hero-chart .spend {
+  background: rgb(108 71 255 / 0.22);
+}
+
+/* Relatorios: fundo leve nos seletores (Campanhas/Conjuntos, Visao geral/Trafego) */
+.report-strip .report-view-tabs,
+.report-strip .report-metric-tabs {
+  border-color: #e3e8ec;
+  background: #f1eefb;
+}
+
+.report-strip .report-view-tabs a.active,
+.report-strip .report-metric-tabs a.active {
+  background: #ffffff;
+  box-shadow: inset 0 0 0 1px rgb(108 71 255 / 0.45), 0 1px 3px rgb(28 20 66 / 0.08);
+  color: #5532e6;
+}
