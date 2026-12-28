@@ -7,6 +7,24 @@ Version 1.0.0 was the initial public release of the `nod-rastrackdash-wpp` stude
 
 ## [Unreleased]
 
+## [1.11.0] - 2026-12-28
+
+Upgrade notes for students: [`docs/releases/1.11.0.json`](docs/releases/1.11.0.json). **Migrations: five additive migrations (`20261228120000` to `20261228120400`). No mandatory variable (optional `STEVO_ALLOWED_HOST_SUFFIXES`).**
+
+### Added
+
+- Stevo (WhatsApp não oficial, port do SaaS): card em **Integrações → WhatsApp**, conexão pela URL do servidor e a API Key, URL do webhook exibida uma vez com o passo a passo, e **Eventos recebidos** dentro da conexão (ver dados mascarados e apagar). As regras de **frase** e de **etiqueta** aceitam números da Stevo. A conexão começa em observação e o envio é ativado por **Ativar envio**. Variável opcional `STEVO_ALLOWED_HOST_SUFFIXES` (padrão `.stevo.chat`). Guia: [`docs/setup/stevo.md`](docs/setup/stevo.md).
+
+### Fixed
+
+- Webhooks recebidos: a leitura de uma mensagem podia esperar 30 segundos quando o leitor começava antes de a API marcar a entrega como "na fila". Agora a reserva é refeita na hora, sem tomar a entrega de outro leitor.
+- Leads: o selo **Em observação** ganhou linha própria e não cobre mais a data.
+- Leads: um lead em observação já avaliado por uma regra pode ser excluído. A auditoria dos leads de produção continua somente de inclusão.
+
+## [1.10.0] - 2026-12-18
+
+Upgrade notes for students: [`docs/releases/1.10.0.json`](docs/releases/1.10.0.json). **No migration. No new variable.**
+
 ### Added
 
 - Camada de tema para forks personalizados: as cores fixas dos estilos viraram tokens (`--accent-rgb`, `--veil-rgb`, `--ink` etc., declarados em `:root`) com os mesmos valores de antes, então o visual escuro padrão não muda. Novo `apps/web/src/styles/custom-theme.css` (carregado por último; o repositório oficial não o altera mais) e tema claro opcional em `apps/web/src/styles/themes/light.css`. Quem personaliza só por `custom-theme.css`, `apps/web/public/brand/` (`logo.svg`, `favicon.svg`) e `BRAND_*` usa o Sync fork sem conflito. Guia: [`docs/CUSTOMIZATION.md`](docs/CUSTOMIZATION.md) ("Tema visual do fork"). Nada a fazer para quem não personalizou o visual.

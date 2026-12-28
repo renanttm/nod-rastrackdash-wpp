@@ -1,4 +1,4 @@
-import { Inject, Injectable, Logger } from "@nestjs/common";
+import { Inject, Injectable, Logger, Optional } from "@nestjs/common";
 import { Prisma } from "@prisma/client";
 import type { InboundWebhookJobPayload } from "../common/queue/queue.constants";
 import {
@@ -20,7 +20,9 @@ import {
   provisionalChannelProviderChannelId,
 } from "./inbound-webhook-provisional-channel";
 import { inboundWebhookParserContext } from "./providers/inbound-webhook-parser";
+import { ObservationEntryLeadService } from "./observation-entry-lead.service";
 import { bornChannelState } from "./production-direct";
+import { StevoConversionService } from "./stevo-conversion.service";
 import type {
   InboundWebhookDeliveryNormalizedSummary,
   InboundWebhookEventClassification,
@@ -156,8 +158,33 @@ class InboundWebhookDeterministicFailure extends Error {
   }
 }
 
+const DELIVERY_CLAIM_ATTEMPTS = 3;
+
 @Injectable()
 export class InboundWebhookObservationService {
+  private claimDelivery(
+    input: { deliveryId: string; workspaceId: string; connectionId: string },
+    delivery: { updatedAt: Date },
+  ) {
+    return this.prisma.inboundWebhookDelivery.updateMany({
+      where: {
+        id: input.deliveryId,
+        workspaceId: input.workspaceId,
+        connectionId: input.connectionId,
+        updatedAt: delivery.updatedAt,
+        status: {
+          in: ["pending", "queued", "processing"],
+        },
+      },
+      data: {
+        status: "processing",
+        updatedAt: new Date(
+          Math.max(Date.now(), delivery.updatedAt.getTime() + 1),
+        ),
+      },
+    });
+  }
+
   private readonly logger = new Logger(InboundWebhookObservationService.name);
 
   constructor(
@@ -177,6 +204,12 @@ export class InboundWebhookObservationService {
     private readonly providerConversions: ProviderConversionObservationService,
     @Inject(InboundWebhookProductionQueueService)
     private readonly productionQueue: InboundWebhookProductionQueueService,
+    @Optional()
+    @Inject(ObservationEntryLeadService)
+    private readonly observationLeads?: ObservationEntryLeadService,
+    @Optional()
+    @Inject(StevoConversionService)
+    private readonly stevoConversions?: StevoConversionService,
   ) {}
 
   async processDelivery(
@@ -204,24 +237,27 @@ export class InboundWebhookObservationService {
       return this.terminalResult(delivery);
     }
 
-    const claimedAt = new Date(
-      Math.max(Date.now(), delivery.updatedAt.getTime() + 1),
-    );
-    const claim = await this.prisma.inboundWebhookDelivery.updateMany({
-      where: {
-        id: input.deliveryId,
-        workspaceId: input.workspaceId,
-        connectionId: input.connectionId,
-        updatedAt: delivery.updatedAt,
-        status: {
-          in: ["pending", "queued", "processing"],
-        },
-      },
-      data: {
-        status: "processing",
-        updatedAt: claimedAt,
-      },
-    });
+    let claim = await this.claimDelivery(input, delivery);
+
+    // The receiver marks the delivery as "queued" right after enqueueing it, so
+    // a fast worker can lose the claim to that write. Claim again at once
+    // instead of waiting for the 30s retry. "processing" means another worker
+    // owns it: never take it over here.
+    for (
+      let attempt = 1;
+      claim.count !== 1 && attempt < DELIVERY_CLAIM_ATTEMPTS;
+      attempt += 1
+    ) {
+      const reloaded = await this.loadDelivery(input);
+      if (
+        !reloaded ||
+        (reloaded.status !== "pending" && reloaded.status !== "queued")
+      ) {
+        break;
+      }
+      delivery = reloaded;
+      claim = await this.claimDelivery(input, delivery);
+    }
 
     if (claim.count !== 1) {
       delivery = await this.loadDelivery(input);
@@ -644,6 +680,7 @@ export class InboundWebhookObservationService {
     if (
       parser.provider !== "unnichat" &&
       parser.provider !== "roichat" &&
+      parser.provider !== "stevo" &&
       !gohighlevel
     ) {
       return null;
@@ -675,7 +712,9 @@ export class InboundWebhookObservationService {
           ? "inbound_webhook_roichat_channel_binding_missing"
           : gohighlevel
             ? "inbound_webhook_gohighlevel_channel_binding_missing"
-            : "inbound_webhook_unnichat_channel_binding_missing",
+            : parser.provider === "stevo"
+              ? "inbound_webhook_stevo_channel_binding_missing"
+              : "inbound_webhook_unnichat_channel_binding_missing",
         "invalid_payload",
       );
     }
@@ -988,10 +1027,10 @@ export class InboundWebhookObservationService {
       },
       update: {
         connectedPhone: event.channel.connectedPhone,
-        // The Unnichat entry webhook has no channel name: keep the name given
+        // The Unnichat and Stevo webhooks have no channel name: keep the name given
         // when the connection was created.
         channelName:
-          delivery.provider === "unnichat"
+          delivery.provider === "unnichat" || delivery.provider === "stevo"
             ? (event.channel.name ?? undefined)
             : event.channel.name,
         lastSeenAt: processedAt,
@@ -1098,6 +1137,21 @@ export class InboundWebhookObservationService {
 
       this.validateParserResult(result, parser);
       if (result.error || result.classification === "invalid_payload") {
+        await this.markProviderConversionsObserved(delivery, force);
+        return;
+      }
+
+      if (delivery.provider === "stevo") {
+        const stevoDelivery = {
+          id: delivery.id,
+          workspaceId: delivery.workspaceId,
+          connectionId: delivery.connectionId,
+          firstReceivedAt: delivery.firstReceivedAt,
+        };
+        // Lead "Em observação" first, so the rules below find it. Both steps
+        // are idempotent: a failure defers and retries this delivery.
+        await this.observationLeads?.materializeDelivery(stevoDelivery, result);
+        await this.stevoConversions?.observeDelivery(stevoDelivery, result);
         await this.markProviderConversionsObserved(delivery, force);
         return;
       }
